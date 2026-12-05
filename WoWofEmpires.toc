@@ -9,4 +9,5 @@ dots.lua
 clicktarget.lua
 portraits.lua
 chatlock.lua
+layerswap.lua
 ui.lua
