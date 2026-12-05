@@ -53,6 +53,7 @@ ns.taunts = {
 }
 
 ns.words = {
+	["kobe"] = "kobe.ogg",
 	["alla"] = "alla.ogg",
 	["whogay"] = "whogay.ogg",
 	["whygay"] = "whygay.ogg",
@@ -548,6 +549,17 @@ On("UNIT_SPELLCAST_SUCCEEDED", function(_, _, _, spellID)
 	if issecretvalue(spellID) or C_Spell.GetSpellName(spellID) ~= "Blink" or math.random(10) ~= 1 then return end
 	C_ChatInfo.SendAddonMessage(PREFIX_BLINK, "blinkCastSuccess", IsInGroup() and "PARTY" or "SAY")
 end, "player")
+
+-- A grenade thrown by you or someone in your party: Kobe. Seen by your own client, so a thrower
+-- without the addon counts too. Its own frame: On registered this event for the player only.
+-- ponytail: matched by English spell name; stays quiet where Forever hides party spell IDs.
+local grenades = CreateFrame("Frame")
+grenades:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+grenades:SetScript("OnEvent", function(_, _, unit, _, spellID)
+	if unit ~= "player" and not unit:find("^party%d$") or issecretvalue(spellID) then return end
+	local name = C_Spell.GetSpellName(spellID)
+	if name and name:find("Grenade") then PlayKey("kobe") end
+end)
 
 On("PLAYER_DEAD", function()
 	EmpirePlay("death" .. math.random(5) .. ".mp3")
